@@ -91,6 +91,7 @@ def outputs(root=ROOT):
         files["tuya_breaker/app/static/app.js"] = app_js
         files['tuya_breaker/app/static/style.css'] += '\n' + (root/'tuya_breaker/ui/hardware.css').read_text(encoding='utf-8')
         files['tuya_breaker/app/static/style.css'] += '\n' + (root/'tuya_breaker/ui/session.css').read_text(encoding='utf-8')
+        files['tuya_breaker/app/static/style.css'] += '\n' + (root/'tuya_breaker/ui/footer.css').read_text(encoding='utf-8')
         page = (root / "vendor/untuyaos3/app/static/index.html").read_text(encoding="utf-8")
         page = page.replace('WiFi Namespace Helper', 'WiFi App Helper')
         page = page.replace('<title>UnTuyaOS3</title>', '<title>Tuya Breaker</title>')
@@ -120,7 +121,15 @@ def outputs(root=ROOT):
         page = page.replace('<p class="hint">Kickstart starts', '<p id="kickstart-help" class="hint">Kickstart starts')
         page = page.replace('<option>T1</option>', '<option>T1</option><option>BK7231T</option><option>RTL8710BN</option>')
         page = page.replace('Give compatible Tuya devices a new beginning.', 'UnTuyaOS3, Lightleak and Tuya-Cloudcutter in Home Assistant.')
-        page = page.replace('</footer>', '\n' + (root / 'tuya_breaker/ui/footer.html').read_text(encoding='utf-8') + '</footer>')
+        # Keep the generated attribution footer in sync with its cosmetic sources.
+        footer_start = page.index('<footer>')
+        footer_end = page.index('</footer>', footer_start) + len('</footer>')
+        footer = page[footer_start:footer_end]
+        footer = footer.replace('<footer>', '<footer class="app-footer" role="contentinfo">\n<div class="footer-context">', 1)
+        footer = footer.replace('LibreTiny</a>.\n', 'LibreTiny</a>.<br>\n', 1)
+        footer = footer.replace('href="__REPOSITORY_URL__"', 'href="https://github.com/seb5594/Home-Assistant-Tuya-Breaker-App"', 1)
+        footer = footer.replace('</footer>', '</div>\n' + (root / 'tuya_breaker/ui/footer.html').read_text(encoding='utf-8') + '</footer>', 1)
+        page = page[:footer_start] + footer + page[footer_end:]
         files["tuya_breaker/app/static/index.html"] = page
         files["tuya_breaker/integration/patch_upstream.py"] = (root / "vendor/untuyaos3/integration/patch_upstream.py").read_text(encoding="utf-8")
         files["tuya_breaker/integration/dhcp.sh"] = (root / "vendor/untuyaos3/integration/dhcp.sh").read_text(encoding="utf-8")
